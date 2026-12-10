@@ -40,7 +40,8 @@ The tenant is `local_a` on both stacks.
    ```
 
    It rewrites the host on each uncommented service URL, adds the ones the app needs that are
-   missing (and Monarch's `VITE_USE_REAL_API=true`), and keeps every other line, tokens and cookies
+   missing (and `VITE_USE_REAL_API=true` for Monarch and cost-management), creates the file and its
+   folder when absent, and keeps every other line, tokens and cookies
    included. It prints no secret.
 3. **Read its port report.** `DOWN` means nothing answers there, so screens that call that service
    fail until it is up. Tell the user which are down.

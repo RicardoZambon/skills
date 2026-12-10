@@ -8,8 +8,8 @@
 // It rewrites the host of every uncommented VITE_*_SERVICE_URL line, adds the service URLs the app
 // needs that the file lacks, keeps every other line (tokens, cookies, flags) as it is, and prints
 // no value but the service URLs. --check only reports where the app points and which ports answer.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 const PORTS = {
   VITE_COST_SERVICE_URL: 5100,
@@ -98,7 +98,8 @@ const out = lines.map((text) => {
 });
 while (out.length && out[out.length - 1] === '') out.pop();
 if (!existsSync(file)) out.push("# Local, git-ignored: where this app's localhost mode sends its calls.");
-if (appName === 'monarch' && !out.some((text) => /^\s*VITE_USE_REAL_API=/.test(text))) {
+// Monarch and cost-management run their mocks unless this is set.
+if (['monarch', 'cost-management'].includes(appName) && !out.some((text) => /^\s*VITE_USE_REAL_API=/.test(text))) {
   out.push('VITE_USE_REAL_API=true');
 }
 for (const key of app.services) {
@@ -107,6 +108,7 @@ for (const key of app.services) {
 if (app.tenantKey && !out.some((text) => text.startsWith(`${app.tenantKey}=`))) {
   out.push(`${app.tenantKey}=local_a`);
 }
+mkdirSync(dirname(file), { recursive: true });
 writeFileSync(file, `${out.join('\n')}\n`, 'utf8');
 
 console.log(`wrote ${file}`);
